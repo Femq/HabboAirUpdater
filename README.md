@@ -14,6 +14,10 @@ A small Windows batch updater for automatically downloading and replacing `Habbo
 
 It is designed around the Habbo install path used by the official launcher, can auto-detect the latest `air\<number>` folder, stores its settings in a local config file, and provides a simple console-style menu for updates and maintenance.
 
+## Main menu
+
+![Main Menu](images/main-menu.png)
+
 ## What it does
 
 - Detects the default Habbo AIR install directory under `%APPDATA%\Habbo Launcher\downloads\air\<highest number>`.
@@ -46,20 +50,22 @@ Typical project structure:
 ```text
 HabboAirPlus-Updater/
 ├─ HabboAir_Updater.bat
-├─ habboair_config.txt
-└─ README.md
+├─ README.md
+└─ images/
+   └─ main-menu.png
 ```
 
-At runtime, the updater may also create or use:
+At runtime, the updater will also create:
 
 ```text
+habboair_config.txt
 HabboAir.swf
 HabboAir.swf.bak
 ```
 
 ## Config
 
-The updater stores settings in `habboair_config.txt`.
+The updater creates `habboair_config.txt` automatically the first time it runs.
 
 Example:
 
