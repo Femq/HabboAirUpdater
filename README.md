@@ -1,2 +1,87 @@
-# HabboAirUpdater
-Quickly update Habbo Air 
+# HabboAirPlus Updater
+
+A small Windows batch updater for automatically downloading and replacing `HabboAir.swf` in an installed Habbo AIR client.
+
+It is designed around the Habbo install path used by the official launcher, can auto-detect the latest `air\<number>` folder, stores its settings in a local config file, and provides a simple console-style menu for updates and maintenance.[1][2]
+
+## What it does
+
+- Detects the default Habbo AIR install directory under `%APPDATA%\Habbo Launcher\downloads\air\<highest number>`.
+- Lets the user switch between detected default and a custom install path.
+- Checks the latest upstream SWF commit and only downloads when a newer version is available.
+- Stores updater settings in `habboair_config.txt` and auto-upgrades older config files when new keys are added.
+- Creates a `.bak` backup before replacing the current SWF.
+- Includes a hidden debug flow for restoring the backup when needed.
+
+## Upstream project
+
+This updater is intended for use with **HabboAirPlus**, the custom Habbo AIR client project by LilithRainbows.[1]
+
+- Repository: [LilithRainbows/HabboAirPlus](https://github.com/LilithRainbows/HabboAirPlus)
+- Releases: [HabboAirPlus Releases](https://github.com/LilithRainbows/HabboAirPlus/releases)
+- SWF file: [HabboAir.swf](https://github.com/LilithRainbows/HabboAirPlus/blob/main/HabboAir.swf)
+
+The upstream repository describes HabboAirPlus as an enhanced version of the Habbo AIR Client, and its releases page exposes downloadable builds while the repository contains the tracked `HabboAir.swf` file used by this updater.[1][3][2]
+
+## Notes about upstream status
+
+The upstream `README.txt` currently warns that the project is temporarily suspended or outdated until further notice, and recommends the official Habbo client for the latest updates.[4]
+
+The upstream repository still exposes the project, release history, and `HabboAir.swf` file path, which is why this updater can still target that source URL and commit history.[1][3][2]
+
+## Files
+
+Typical project structure:
+
+```text
+HabboAirPlus-Updater/
+├─ updater.bat
+├─ habboair_config.txt
+└─ README.md
+```
+
+At runtime, the updater may also create or use:
+
+```text
+HabboAir.swf
+HabboAir.swf.bak
+```
+
+## Config
+
+The updater stores settings in `habboair_config.txt`.
+
+Example:
+
+```ini
+TARGET_DIR=
+LAST_COMMIT_SHA=
+DOWNLOAD_URL=https://raw.githubusercontent.com/LilithRainbows/HabboAirPlus/main/HabboAir.swf
+SPOOF_USER_IN_CONSOLE=0
+BACKUP_AVAILABLE=0
+BACKUP_PATH=
+BACKUP_LAST_COMMIT_SHA=
+```
+
+### Important behavior
+
+- If `DOWNLOAD_URL` is missing, blank, or malformed, the updater resets it back to the default raw GitHub URL.
+- `SPOOF_USER_IN_CONSOLE` is a hidden option intended for manual config editing only.
+- Older config files are upgraded automatically when new keys are introduced.
+
+## Usage
+
+1. Place `updater.bat` somewhere convenient.
+2. Run it normally in Command Prompt by double-clicking or launching it from a terminal.
+3. On first run, let it detect the Habbo install folder or choose a custom path.
+4. Use the menu to update the client when a newer SWF is available.
+
+## Backup and restore
+
+Before replacing an existing `HabboAir.swf`, the updater creates `HabboAir.swf.bak` in the same target directory.
+
+A hidden debug flow can restore that backup and reset the saved commit state so a fresh update can be installed again afterward.
+
+## Disclaimer
+
+This project is an unofficial helper script for automating SWF replacement in a local Habbo AIR installation. Review the upstream project, its current status, and any related risks before using it.[4][1]
