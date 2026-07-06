@@ -2,7 +2,7 @@
 
 A small Windows batch updater for automatically downloading and replacing `HabboAir.swf` in an installed Habbo AIR client.
 
-It is designed around the Habbo install path used by the official launcher, can auto-detect the latest `air\<number>` folder, stores its settings in a local config file, and provides a simple console-style menu for updates and maintenance.[1][2]
+It is designed around the Habbo install path used by the official launcher, can auto-detect the latest `air\<number>` folder, stores its settings in a local config file, and provides a simple console-style menu for updates and maintenance.
 
 ## What it does
 
@@ -15,19 +15,19 @@ It is designed around the Habbo install path used by the official launcher, can 
 
 ## Upstream project
 
-This updater is intended for use with **HabboAirPlus**, the custom Habbo AIR client project by LilithRainbows.[1]
+This updater is intended for use with **HabboAirPlus**, the custom Habbo AIR client project by LilithRainbows.
 
 - Repository: [LilithRainbows/HabboAirPlus](https://github.com/LilithRainbows/HabboAirPlus)
 - Releases: [HabboAirPlus Releases](https://github.com/LilithRainbows/HabboAirPlus/releases)
 - SWF file: [HabboAir.swf](https://github.com/LilithRainbows/HabboAirPlus/blob/main/HabboAir.swf)
 
-The upstream repository describes HabboAirPlus as an enhanced version of the Habbo AIR Client, and its releases page exposes downloadable builds while the repository contains the tracked `HabboAir.swf` file used by this updater.[1][3][2]
+The upstream repository describes HabboAirPlus as an enhanced version of the Habbo AIR Client, and its releases page exposes downloadable builds while the repository contains the tracked `HabboAir.swf` file used by this updater.
 
 ## Notes about upstream status
 
-The upstream `README.txt` currently warns that the project is temporarily suspended or outdated until further notice, and recommends the official Habbo client for the latest updates.[4]
+The upstream `README.txt` currently warns that the project is temporarily suspended or outdated until further notice, and recommends the official Habbo client for the latest updates.
 
-The upstream repository still exposes the project, release history, and `HabboAir.swf` file path, which is why this updater can still target that source URL and commit history.[1][3][2]
+The upstream repository still exposes the project, release history, and `HabboAir.swf` file path, which is why this updater can still target that source URL and commit history.
 
 ## Files
 
@@ -84,4 +84,4 @@ A hidden debug flow can restore that backup and reset the saved commit state so 
 
 ## Disclaimer
 
-This project is an unofficial helper script for automating SWF replacement in a local Habbo AIR installation. Review the upstream project, its current status, and any related risks before using it.[4][1]
+This project is an unofficial helper script for automating SWF replacement in a local Habbo AIR installation. Review the upstream project, its current status, and any related risks before using it.
