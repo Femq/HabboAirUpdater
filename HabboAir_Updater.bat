@@ -82,20 +82,22 @@ if "%BACKUP_AVAILABLE%"=="1" (
 
 echo.
 call :PrintMenu "  [1] Update HabboAir"
-call :PrintMenu "  [2] Change install location"
-call :PrintMenu "  [3] Use detected default location"
-call :PrintMenu "  [4] Show config"
-call :PrintMenu "  [5] Exit"
+call :PrintMenu "  [2] Reinstall HabboAir (force update)"
+call :PrintMenu "  [3] Change install location"
+call :PrintMenu "  [4] Use detected default location"
+call :PrintMenu "  [5] Show config"
+call :PrintMenu "  [6] Exit"
 echo.
 call :PrintDim "Tip: Press D for debug tools"
 echo.
 
-choice /c 12345D /n /m "Choose [1-5 or D]: "
-if errorlevel 6 goto :DebugMenu
-if errorlevel 5 goto :End
-if errorlevel 4 goto :ShowConfig
-if errorlevel 3 goto :UseDefaultLocation
-if errorlevel 2 goto :ChangeLocationMenu
+choice /c 123456D /n /m "Choose [1-6 or D]: "
+if errorlevel 7 goto :DebugMenu
+if errorlevel 6 goto :End
+if errorlevel 5 goto :ShowConfig
+if errorlevel 4 goto :UseDefaultLocation
+if errorlevel 3 goto :ChangeLocationMenu
+if errorlevel 2 goto :RunReinstall
 if errorlevel 1 goto :RunUpdate
 goto :MainMenu
 
@@ -210,6 +212,119 @@ call :SaveConfig
 
 echo.
 call :PrintOK "Success! HabboAir.swf has been updated."
+call :PrintDim "Saved commit SHA:"
+call :PrintInfo "  %LAST_COMMIT_SHA%"
+
+del temp_commit.json 2>nul
+echo.
+pause
+goto :MainMenu
+
+:: =========================================================
+:: Reinstall (force update)
+:: =========================================================
+:RunReinstall
+cls
+call :PrintTitle
+echo.
+
+if not defined TARGET_DIR (
+    call :PrintErr "No install location set."
+    pause
+    goto :MainMenu
+)
+
+set "TARGET_PATH=%TARGET_DIR%\%TARGET_FILE%"
+set "BACKUP_PATH=%TARGET_DIR%\%BACKUP_FILE%"
+
+call :PrintDim "Reinstall target:"
+call :PrintPath "  %TARGET_PATH%"
+echo.
+
+where curl >nul 2>nul
+if errorlevel 1 (
+    call :PrintErr "curl was not found on this system."
+    pause
+    goto :MainMenu
+)
+
+call :PrintWarn "Reinstalling: ignoring saved commit SHA and downloading latest SWF..."
+call :PrintInfo "Checking GitHub for latest commit..."
+curl -s "%API_URL%" > temp_commit.json
+
+if not exist temp_commit.json (
+    call :PrintErr "Failed to contact GitHub API."
+    pause
+    goto :MainMenu
+)
+
+set "REMOTE_SHA="
+for /f "tokens=2 delims=:" %%A in ('findstr /c:"\"sha\"" temp_commit.json') do (
+    if not defined REMOTE_SHA (
+        set "REMOTE_SHA=%%A"
+    )
+)
+
+if not defined REMOTE_SHA (
+    call :PrintErr "Could not read latest commit SHA."
+    del temp_commit.json 2>nul
+    pause
+    goto :MainMenu
+)
+
+set "REMOTE_SHA=%REMOTE_SHA: =%"
+set "REMOTE_SHA=%REMOTE_SHA:,=%"
+set "REMOTE_SHA=%REMOTE_SHA:"=%"
+
+call :PrintDim "Latest remote commit:"
+call :PrintInfo "  %REMOTE_SHA%"
+echo.
+
+call :PrintWarn "Downloading SWF..."
+curl -L -o "%LOCAL_TEMP%" "%DOWNLOAD_URL%"
+
+if not exist "%LOCAL_TEMP%" (
+    call :PrintErr "Download failed."
+    del temp_commit.json 2>nul
+    pause
+    goto :MainMenu
+)
+
+if not exist "%TARGET_DIR%" (
+    call :PrintWarn "Target folder does not exist. Creating it now..."
+    mkdir "%TARGET_DIR%" 2>nul
+)
+
+if exist "%TARGET_PATH%" (
+    call :PrintWarn "Backing up current HabboAir.swf..."
+    copy /Y "%TARGET_PATH%" "%BACKUP_PATH%" >nul
+
+    if errorlevel 1 (
+        call :PrintErr "Failed to create backup."
+        del temp_commit.json 2>nul
+        pause
+        goto :MainMenu
+    )
+
+    set "BACKUP_AVAILABLE=1"
+    set "BACKUP_PATH=%BACKUP_PATH%"
+    set "BACKUP_LAST_COMMIT_SHA=%LAST_COMMIT_SHA%"
+)
+
+move /Y "%LOCAL_TEMP%" "%TARGET_PATH%" >nul
+
+if errorlevel 1 (
+    call :PrintErr "Failed to move file into target location."
+    del temp_commit.json 2>nul
+    pause
+    goto :MainMenu
+)
+
+set "LAST_COMMIT_SHA=%REMOTE_SHA%"
+call :SaveConfig
+
+echo.
+call :PrintOK "Reinstall complete! HabboAir.swf has been replaced."
 call :PrintDim "Saved commit SHA:"
 call :PrintInfo "  %LAST_COMMIT_SHA%"
 
@@ -623,4 +738,4 @@ call :PrintTitle
 echo.
 call :PrintOK "Goodbye."
 echo.
-exit /b
+exit
